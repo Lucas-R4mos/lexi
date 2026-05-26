@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Idiomas com Personas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <aside id="sidebar">
+    <h2>Personas</h2>
+    <ul id="persona-list"></ul>
+    <button id="go-to-cards" class="menu-btn">📚 Flashcards</button>
+    <button id="reset-key" class="menu-btn">🔑 Trocar chave</button>
+    <button id="reset-chat" class="menu-btn">🔄 Resetar tudo</button>
+  </aside>
+
+  <div id="sidebar-overlay" class="overlay hidden"></div>
+
+  <div id="api-key-modal" class="modal">
+    <div class="modal-content">
+      <h2>Bem-vindo!</h2>
+      <p>Cole sua chave de API do OpenRouter:</p>
+      <input type="password" id="api-key-input" placeholder="sk-or-v1-...">
+      <button id="save-key">Salvar e começar</button>
+      <p class="hint">Obtenha uma chave gratuita em <a href="https://openrouter.ai/keys"
+          target="_blank">openrouter.ai/keys</a></p>
+      <p class="hint">Sua chave fica salva apenas neste navegador.</p>
+    </div>
+  </div>
+
+  <header id="top-bar">
+    <button id="menu-toggle">☰</button>
+    <h1 id="top-title"></h1>
+    <button id="back-button" class="hidden">←</button>
+  </header>
+
+  <main id="main-content"></main>
+
+  <div id="reset-confirm-modal" class="modal">
+    <div class="modal-content">
+      <h2>Confirmar Reset</h2>
+      <p>Isso irá excluir sua chave de API, todos os históricos de chat e todos os flashcards.</p>
+      <p>Esta ação foi projetada para testes e não pode ser desfeita.</p>
+      <p><b>Prossiga apenas se souber o que está fazendo.</b></p>
+      <button id="reset-confirm-yes" class="primary">Resetar</button>
+      <button id="reset-confirm-no" class="secondary">Cancelar</button>
+    </div>
+  </div>
+
+</body>
+<script type="module" src="src/main.js"></script>
+
+</html>
