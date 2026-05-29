@@ -2,6 +2,12 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -11,25 +17,35 @@ body {
   flex-direction: column;
   background: #e5ddd5;
   overflow: hidden;
+  /* Ensure body never exceeds viewport */
+  max-width: 100vw;
 }
 
 /* Menu lateral */
 #sidebar {
   position: fixed;
   top: 0;
-  left: -80%;
+  left: 0;
   width: 80%;
-  height: 100%;
+  max-width: 320px;
+  height: 100dvh;
   background: #fff;
   z-index: 20;
-  transition: left 0.3s ease;
+  /* Use transform for GPU-accelerated sliding (smoother on low-end mobile) */
+  transition: transform 0.3s ease;
+  transform: translateX(-100%);
   padding: 1.5rem 1rem;
+  padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+  padding-left: calc(1rem + env(safe-area-inset-left, 0px));
   box-shadow: 2px 0 8px rgba(0,0,0,0.2);
   display: flex;
   flex-direction: column;
+  /* Prevent content overflow */
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 #sidebar.open {
-  left: 0;
+  transform: translateX(0);
 }
 #sidebar h2 {
   margin-bottom: 1rem;
@@ -38,6 +54,11 @@ body {
 #persona-list {
   list-style: none;
   flex: 1;
+  /* Allow scrolling when many personas overflow the sidebar */
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Ensure it can shrink below its content height */
+  min-height: 0;
 }
 #persona-list li {
   padding: 0.8rem 0.5rem;
@@ -72,7 +93,7 @@ body {
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
+  height: 100dvh;
   background: rgba(0,0,0,0.4);
   z-index: 15;
 }
@@ -87,8 +108,14 @@ body {
   background: #075e54;
   color: white;
   padding: 0.8rem 1rem;
+  padding-top: calc(0.8rem + env(safe-area-inset-top, 0px));
+  padding-left: calc(1rem + env(safe-area-inset-left, 0px));
+  padding-right: calc(1rem + env(safe-area-inset-right, 0px));
   gap: 0.8rem;
   flex-shrink: 0;
+  /* Prevent horizontal overflow */
+  max-width: 100%;
+  overflow: hidden;
 }
 #top-bar button {
   background: none;
@@ -96,10 +123,23 @@ body {
   color: white;
   font-size: 1.4rem;
   cursor: pointer;
+  /* Ensure buttons don't shrink */
+  flex-shrink: 0;
+  /* Minimum touch target size (44x44 WCAG) */
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #top-title {
   font-size: 1.1rem;
   flex: 1;
+  /* Prevent long titles from breaking layout */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Flashcard counter on the right side */
@@ -107,6 +147,13 @@ body {
   margin-left: auto;
   font-size: 0.9rem;
   font-weight: bold;
+  /* Don't let it push other elements off-screen */
+  flex-shrink: 0;
+  /* Ensure it doesn't overlap the title */
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 #back-button.hidden {
   display: none;
@@ -117,7 +164,9 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  /* Allow vertical scrolling when content exceeds viewport height */
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* Chat area */
@@ -135,6 +184,8 @@ body {
 .message-row {
   display: flex;
   margin-bottom: 0.2rem;
+  /* Prevent rows from overflowing */
+  max-width: 100%;
 }
 .message-row.user {
   justify-content: flex-end;
@@ -143,12 +194,17 @@ body {
   justify-content: flex-start;
 }
 .message-bubble {
-  max-width: 80%;
+  max-width: 85%;
   padding: 0.7rem 0.9rem;
   border-radius: 0.8rem;
   position: relative;
+  /* Aggressive word breaking for narrow screens */
+  overflow-wrap: break-word;
   word-wrap: break-word;
+  word-break: break-word;
   line-height: 1.4;
+  /* Prevent flex overflow */
+  min-width: 0;
 }
 .message-row.user .message-bubble {
   background: #dcf8c6;
@@ -161,11 +217,15 @@ body {
 
 /* Feedback inline */
 .feedback-trigger {
-  font-size: 0.7rem;
-  background: #ffcdd2;
+  /* Use rem instead of em for consistent touch-target sizing */
+  font-size: 0.85rem;
+  background: #fff3e0;
   border-radius: 50%;
-  width: 1.4em;
-  height: 1.4em;
+  /* Minimum 32x32px touch target (relaxed from 44px for inline context) */
+  width: 2rem;
+  height: 2rem;
+  min-width: 32px;
+  min-height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -223,30 +283,47 @@ body {
 .message-form {
   display: flex;
   padding: 0.5rem;
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(0.5rem + env(safe-area-inset-left, 0px));
+  padding-right: calc(0.5rem + env(safe-area-inset-right, 0px));
   background: #f0f0f0;
   gap: 0.5rem;
   border-top: 1px solid #ddd;
+  /* Prevent the form from shrinking */
+  flex-shrink: 0;
+  /* Ensure it stays above mobile keyboard */
+  max-width: 100%;
 }
 .message-form input {
   flex: 1;
+  /* Critical: allow flex input to shrink below content width on narrow screens */
+  min-width: 0;
   padding: 0.7rem;
   border-radius: 2rem;
   border: 1px solid #ccc;
+  /* 1rem prevents iOS zoom on focus */
   font-size: 1rem;
   outline: none;
+  /* Prevent overflow */
+  max-width: 100%;
 }
 .message-form button {
   background: #075e54;
   border: none;
   color: white;
   border-radius: 50%;
-  width: 2.8rem;
-  height: 2.8rem;
+  /* Slightly larger for touch */
+  width: 3rem;
+  height: 3rem;
+  min-width: 44px;
+  min-height: 44px;
   font-size: 1.2rem;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Don't let the button shrink */
+  flex-shrink: 0;
 }
 
 /* Flashcards - layout flexível com grid */
@@ -257,12 +334,18 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  /* Ensure container respects viewport width */
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .flashcard {
   background: transparent;
   cursor: pointer;
-  /* Sem altura fixa */
+  /* Prevent overflow on narrow screens */
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .flashcard-inner {
@@ -270,6 +353,8 @@ body {
   grid-template-areas: "cell";
   transition: transform 0.5s;
   transform-style: preserve-3d;
+  /* Prevent collapse when content is empty */
+  min-height: 120px;
 }
 
 .flashcard.flipped .flashcard-inner {
@@ -289,7 +374,16 @@ body {
   text-align: center;
   box-shadow: 0 2px 5px rgba(0,0,0,0.15);
   font-size: 0.95rem;
+  /* Aggressive word breaking for narrow screens */
+  overflow-wrap: break-word;
   word-wrap: break-word;
+  word-break: break-word;
+  /* Allow scrolling if content overflows the card */
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Prevent content from overflowing horizontally */
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* Front side – light background with dark text for readability */
@@ -349,7 +443,7 @@ body {
 }
 .temporary-message {
   position: fixed;
-  bottom: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   background: #075e54;
@@ -360,12 +454,22 @@ body {
   opacity: 1;
   transition: opacity 0.5s ease;
   z-index: 1000;
+  /* Prevent overflow on narrow screens */
+  max-width: 90vw;
+  box-sizing: border-box;
+  text-align: center;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 /* Flashcard UI enhancements */
 .flashcard-original {
   font-weight: 600;
   margin-bottom: 0.5rem;
+  /* Prevent long text from overflowing */
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .flashcard-guess {
@@ -373,43 +477,72 @@ body {
   gap: 0.5rem;
   align-items: center;
   margin-bottom: 0.5rem;
+  /* Allow wrapping on very narrow screens */
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .flashcard-guess .guess-input {
   flex: 1;
+  /* Allow shrinking below content width */
+  min-width: 0;
   padding: 0.5rem;
   border: 1px solid #ccc;
   border-radius: 0.4rem;
   font-size: 0.95rem;
+  /* Prevent iOS zoom */
+  font-size: 1rem;
+  max-width: 100%;
 }
 
 .flashcard-guess .check-btn {
   background: #075e54;
   color: white;
   border: none;
-  padding: 0.4rem 0.8rem;
+  padding: 0.5rem 0.8rem;
   border-radius: 0.4rem;
   cursor: pointer;
+  /* Minimum touch target */
+  min-height: 44px;
+  min-width: 44px;
+  flex-shrink: 0;
+}
+
+.flashcard-rating {
+  /* Ensure rating buttons don't overflow */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
 }
 
 .flashcard-rating button.rate-btn {
   background: #dcf8c6;
   border: 1px solid #a5d6a7;
-  padding: 0.3rem 0.6rem;
-  margin-right: 0.4rem;
+  padding: 0.4rem 0.7rem;
   border-radius: 0.3rem;
   cursor: pointer;
+  /* Minimum touch target */
+  min-height: 44px;
+  min-width: 44px;
+  /* Remove margin-right, use gap on parent instead */
+  margin-right: 0;
 }
 
 .flashcard-rating button.rate-btn:hover {
   background: #c8e6c9;
 }
 
+/* Standalone .flashcard-back (outside the flip-card context) */
 .flashcard-back {
   background: #f0f0f0;
   padding: 0.8rem;
   border-radius: 0.5rem;
   font-size: 0.9rem;
+  /* Ensure text wraps on narrow screens */
+  overflow-wrap: break-word;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 .flashcard-back small {
@@ -418,6 +551,18 @@ body {
   margin-top: 0.5rem;
   display: block;
   max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Re-assert flip-card .flashcard-back styles to prevent the standalone
+   rule above from overriding the transform and background */
+.flashcard .flashcard-back {
+  background: #f9f9f9;
+  color: #222222;
+  transform: rotateY(180deg);
+  padding: 1.2rem 1rem;
+  border-radius: 0.8rem;
 }
 
 /* Modal */
@@ -427,29 +572,41 @@ body {
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
+  height: 100dvh;
   background: rgba(0,0,0,0.5);
   z-index: 30;
   align-items: center;
   justify-content: center;
+  /* Safe area padding for the modal container */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 .modal.active {
   display: flex;
 }
 .modal-content {
   background: white;
-  padding: 2rem;
+  padding: 1.5rem;
   border-radius: 1rem;
   max-width: 90%;
   width: 320px;
   text-align: center;
+  /* Allow scrolling on short viewports (e.g., keyboard open) */
+  max-height: 85dvh;
+  overflow-y: auto;
+  /* Prevent content overflow */
+  box-sizing: border-box;
 }
 .modal-content h2 {
   margin-bottom: 0.8rem;
+  /* Prevent long titles from breaking layout */
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 .modal-content p {
   margin-bottom: 1rem;
   font-size: 0.9rem;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 .modal-content input {
   width: 100%;
@@ -457,7 +614,9 @@ body {
   margin-bottom: 1rem;
   border-radius: 0.5rem;
   border: 1px solid #ccc;
+  /* 1rem prevents iOS zoom on focus */
   font-size: 1rem;
+  box-sizing: border-box;
 }
 .modal-content button {
   background: #075e54;
@@ -467,6 +626,8 @@ body {
   border-radius: 0.5rem;
   cursor: pointer;
   font-size: 1rem;
+  /* Minimum touch target */
+  min-height: 44px;
 }
 
 /* Buttons inside the reset‑confirmation modal */
@@ -483,6 +644,21 @@ body {
 .modal-content button + button {
   margin-left: 0.5rem;
 }
+
+/* Ensure modal buttons wrap on very narrow screens */
+.modal-content .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.modal-content .button-row button {
+  flex: 1 1 auto;
+  min-width: 120px;
+  max-width: 100%;
+}
 .hint {
   font-size: 0.75rem;
   color: #666;
@@ -492,10 +668,78 @@ body {
 /* Responsividade extra */
 @media (min-width: 600px) {
   #sidebar {
-    left: -300px;
+    left: 0;
     width: 300px;
+    transform: translateX(-100%);
   }
   #sidebar.open {
-    left: 0;
+    transform: translateX(0);
+  }
+}
+
+/* Very narrow screens (e.g., 320px–360px) */
+@media (max-width: 359px) {
+  #sidebar {
+    width: 85%;
+    padding: 1rem 0.75rem;
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+    padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
+  }
+
+  #top-bar {
+    padding: 0.6rem 0.5rem;
+    padding-top: calc(0.6rem + env(safe-area-inset-top, 0px));
+    padding-left: calc(0.5rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(0.5rem + env(safe-area-inset-right, 0px));
+    gap: 0.4rem;
+  }
+
+  #top-title {
+    font-size: 0.95rem;
+  }
+
+  .message-bubble {
+    max-width: 90%;
+    padding: 0.6rem 0.7rem;
+    font-size: 0.9rem;
+  }
+
+  .chat-area {
+    padding: 0.5rem;
+  }
+
+  #flashcards-container {
+    padding: 0.5rem;
+    gap: 0.75rem;
+  }
+
+  .flashcard-front,
+  .flashcard-back {
+    padding: 1rem 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .message-form {
+    padding: 0.4rem;
+    padding-bottom: calc(0.4rem + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(0.4rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(0.4rem + env(safe-area-inset-right, 0px));
+    gap: 0.4rem;
+  }
+
+  .message-form input {
+    padding: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .message-form button {
+    width: 2.6rem;
+    height: 2.6rem;
+    font-size: 1.1rem;
+  }
+
+  .modal-content {
+    padding: 1rem;
+    max-width: 95%;
   }
 }

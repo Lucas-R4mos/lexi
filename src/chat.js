@@ -111,7 +111,7 @@ export async function initChatPage() {
           // Instead we manually add the feedback UI to the last user bubble
           const trigger = document.createElement('span');
           trigger.className = 'feedback-trigger';
-          trigger.textContent = 'i';
+          trigger.textContent = '⚠️';
           trigger.title = 'Clique para ver a correção';
           const detail = document.createElement('div');
           detail.className = 'feedback-bubble';
