@@ -6,6 +6,9 @@ import { scheduleNextReview } from './sm2.js';
 export function initFlashcardsPage() {
   const container = document.getElementById('flashcards-container');
   renderFlashcards(container);
+  if (typeof window !== 'undefined' && typeof window.updateFlashcardCounter === 'function') {
+    window.updateFlashcardCounter();
+  }
 }
 
 export function renderFlashcards(container) {
@@ -128,4 +131,8 @@ export function renderFlashcards(container) {
 
     container.appendChild(cardEl);
   });
+    // After rendering all cards, update the counter
+    if (typeof window !== 'undefined' && typeof window.updateFlashcardCounter === 'function') {
+      window.updateFlashcardCounter();
+    }
 }

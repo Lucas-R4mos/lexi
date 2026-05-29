@@ -101,6 +101,13 @@ body {
   font-size: 1.1rem;
   flex: 1;
 }
+
+/* Flashcard counter on the right side */
+#top-bar .flashcard-count {
+  margin-left: auto;
+  font-size: 0.9rem;
+  font-weight: bold;
+}
 #back-button.hidden {
   display: none;
 }

@@ -3,6 +3,7 @@ import { getCurrentHistory, persistCurrentHistory } from './chatHistory.js';
 import { appendMessage, showTypingIndicator, scrollToBottom } from './ui.js';
 import { chatWithPersona, analyzeMessage } from './api.js';
 import { flashcards, addFlashcard } from './state.js';
+import { updateFlashcardCounter } from './navigation.js';
 import { saveFlashcards } from './storage.js';
 import { showTemporaryMessage } from './ui.js';
 
@@ -88,6 +89,8 @@ export async function initChatPage() {
           };
           addFlashcard(newCard);
           saveFlashcards(flashcards);
+          // Refresh the counter in the top bar
+          updateFlashcardCounter();
           // Notify the user that a flashcard was created and is ready for review
           showTemporaryMessage('Flashcard criado! Ele aparecerá na lista de revisão.');
         }
