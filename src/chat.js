@@ -3,7 +3,9 @@ import { getCurrentHistory, persistCurrentHistory } from './chatHistory.js';
 import { appendMessage, showTypingIndicator, scrollToBottom } from './ui.js';
 import { chatWithPersona, analyzeMessage } from './api.js';
 import { flashcards, addFlashcard } from './state.js';
+import { updateFlashcardCounter } from './navigation.js';
 import { saveFlashcards } from './storage.js';
+import { showTemporaryMessage } from './ui.js';
 
 export async function initChatPage() {
   const chatMessages = document.getElementById('chat-messages');
@@ -72,9 +74,25 @@ export async function initChatPage() {
       if (analysis && analysis.hasError) {
         feedback = { correction: analysis.correction, explanation: analysis.explanation };
         if (analysis.flashcard) {
-          const newCard = { id: Date.now().toString(), ...analysis.flashcard, reviewed: false };
+          // Create a flashcard with spaced‑repetition fields. The card is due
+          // immediately, so `nextReview` is set to today’s date. Interval starts
+          // at 1 day and ease at the SM‑2 default of 2.5.
+          const today = new Date().toISOString().split('T')[0];
+          const newCard = {
+            id: Date.now().toString(),
+            ...analysis.flashcard,
+            nextReview: today,
+            interval: 1,
+            ease: 2.5,
+            // `reviewed` flag is no longer needed – the scheduling fields
+            // determine when the card should appear.
+          };
           addFlashcard(newCard);
           saveFlashcards(flashcards);
+          // Refresh the counter in the top bar
+          updateFlashcardCounter();
+          // Notify the user that a flashcard was created and is ready for review
+          showTemporaryMessage('Flashcard criado! Ele aparecerá na lista de revisão.');
         }
       }
 
@@ -93,7 +111,7 @@ export async function initChatPage() {
           // Instead we manually add the feedback UI to the last user bubble
           const trigger = document.createElement('span');
           trigger.className = 'feedback-trigger';
-          trigger.textContent = 'i';
+          trigger.textContent = '⚠️';
           trigger.title = 'Clique para ver a correção';
           const detail = document.createElement('div');
           detail.className = 'feedback-bubble';

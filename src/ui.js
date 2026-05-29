@@ -28,6 +28,26 @@ export function scrollToBottom() {
   if (chat) chat.scrollTop = chat.scrollHeight;
 }
 
+/**
+ * Show a temporary, non‑intrusive message (e.g., flashcard created).
+ * The message fades out after the specified duration.
+ * @param {string} text Message text to display.
+ * @param {number} [duration=3000] Time in ms before the message disappears.
+ */
+export function showTemporaryMessage(text, duration = 3000) {
+  const container = document.getElementById('main-content') || document.body;
+  const msg = document.createElement('div');
+  msg.className = 'temporary-message';
+  msg.textContent = text;
+  container.appendChild(msg);
+  // Fade out after duration
+  setTimeout(() => {
+    msg.style.opacity = '0';
+    // Remove from DOM after transition (0.5s)
+    setTimeout(() => msg.remove(), 500);
+  }, duration);
+}
+
 // Feedback bubble creation – defined before it is used by appendMessage
 export function addFeedbackToBubble(bubble, feedback, isRestore = false) {
   const existing = bubble.querySelector('.feedback-bubble');
@@ -35,7 +55,7 @@ export function addFeedbackToBubble(bubble, feedback, isRestore = false) {
 
   const trigger = document.createElement('span');
   trigger.className = 'feedback-trigger';
-  trigger.textContent = 'i';
+  trigger.textContent = '⚠️';
   trigger.title = 'Clique para ver a correção';
 
   const detail = document.createElement('div');

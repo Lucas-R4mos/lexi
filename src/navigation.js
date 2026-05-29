@@ -3,6 +3,7 @@ import { currentPersona, setCurrentPersona, chatHistories } from './state.js';
 import { getChatHistory, saveChatHistory } from './storage.js';
 import { initChatPage } from './chat.js';
 import { initFlashcardsPage } from './flashcards.js';
+import { flashcards } from './state.js';
 
 /** Close the sidebar and hide the overlay */
 export function closeSidebar() {
@@ -70,14 +71,40 @@ export async function loadPage(page) {
       if (title) title.textContent = `${currentPersona.avatar} ${currentPersona.name}`;
       if (backBtn) backBtn.classList.add('hidden');
       initChatPage();
+      updateFlashcardCounter();
     } else {
       if (title) title.textContent = 'Flashcards';
       if (backBtn) backBtn.classList.remove('hidden');
       initFlashcardsPage();
+      updateFlashcardCounter();
     }
   } catch (err) {
     if (main) main.innerHTML = '<p>Erro ao carregar a página.</p>';
   }
+}
+
+/** Update the flashcard count displayed in the top bar */
+export function updateFlashcardCounter() {
+  const countEl = document.getElementById('flashcard-count');
+  if (!countEl) return;
+  const total = flashcards.length;
+  if (total === 0) {
+    countEl.textContent = '';
+    countEl.classList.add('hidden');
+    return;
+  }
+  const today = new Date().toISOString().split('T')[0];
+  const dueNow = flashcards.filter(card => {
+    const due = card.nextReview || today;
+    return new Date(due) <= new Date(today);
+  }).length;
+  // Emoji: ⏰ for due now, 📚 for total
+  countEl.textContent = `⏰${dueNow} | 📚${total}`;
+  countEl.classList.remove('hidden');
+}
+// expose globally for modules that cannot import due to circular dependencies
+if (typeof window !== 'undefined') {
+  window.updateFlashcardCounter = updateFlashcardCounter;
 }
 
 /** Bind the back button (visible on flashcards page) */
