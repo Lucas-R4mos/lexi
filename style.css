@@ -285,14 +285,124 @@ body {
   word-wrap: break-word;
 }
 
+/* Front side – light background with dark text for readability */
 .flashcard-front {
-  background: white;
+  background: #ffffff;
+  color: #222222;
+  /* Ensure sufficient contrast for any inner text */
+}
+
+/* Back side – neutral light background, dark text. The previous dark green made
+   inner text (especially the correction area) hard to read. */
+.flashcard-back {
+  background: #f9f9f9;
+  color: #222222;
+  transform: rotateY(180deg);
+}
+
+/* Ensure the correction block inside the back side uses the same readable color */
+.flashcard-back .flashcard-correction {
+  color: inherit; /* inherit dark text from .flashcard-back */
+}
+
+/* Make the whole card focusable for keyboard users */
+.flashcard {
+  outline: none;
+}
+.flashcard:focus-visible {
+  box-shadow: 0 0 0 3px #075e54;
+  border-radius: 0.8rem;
+}
+
+/* Buttons – improve contrast and add focus outline */
+.flashcard-rating button.rate-btn,
+.flashcard-guess .check-btn {
+  background: #dcf8c6;
+  border: 1px solid #a5d6a7;
+  color: #222222;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+
+.flashcard-rating button.rate-btn:hover,
+.flashcard-guess .check-btn:hover {
+  background: #c8e6c9;
+}
+
+.flashcard-rating button.rate-btn:focus,
+.flashcard-guess .check-btn:focus {
+  outline: 2px solid #075e54;
+  outline-offset: 2px;
+}
+.next-review {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  color: #555;
+}
+.temporary-message {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #075e54;
+  color: white;
+  padding: 0.8rem 1.2rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  opacity: 1;
+  transition: opacity 0.5s ease;
+  z-index: 1000;
+}
+
+/* Flashcard UI enhancements */
+.flashcard-original {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.flashcard-guess {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.flashcard-guess .guess-input {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 0.4rem;
+  font-size: 0.95rem;
+}
+
+.flashcard-guess .check-btn {
+  background: #075e54;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+
+.flashcard-rating button.rate-btn {
+  background: #dcf8c6;
+  border: 1px solid #a5d6a7;
+  padding: 0.3rem 0.6rem;
+  margin-right: 0.4rem;
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+
+.flashcard-rating button.rate-btn:hover {
+  background: #c8e6c9;
 }
 
 .flashcard-back {
-  background: #075e54;
-  color: white;
-  transform: rotateY(180deg);
+  background: #f0f0f0;
+  padding: 0.8rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
 }
 
 .flashcard-back small {
